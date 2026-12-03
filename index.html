@@ -738,8 +738,8 @@
     // ring turns to bring one photo at a time to face the visitor: that one is lit and named on the plaque.
     // Up to twelve photos take the first places in order and the rest stay empty; more than twelve share the
     // places, and a place behind the visitor takes the next photo as the ring turns. Only the nearest few
-    // pictures load. The grid stays the
-    // page's own view (and the screen reader's): the room adds a plain list of every photo with its alt text.
+    // pictures load. The grid stays the page's own view (and the screen reader's): the room adds a plain list
+    // of every photo with its alt text, and its plaque is read out as the ring turns.
     (function () {
       const room = document.getElementById("circle");
       if (!room || typeof room.showModal !== "function") return;
@@ -873,7 +873,7 @@
         if (S.n < 2) return;
         if (S.n > PLACES) return turnTo(Math.round(S.T) + dir, true);
         const i = current();
-        turnTo(Math.round(S.T) + wrap(mod(i + dir, S.n) - i), true);   // from the last back to the first: a cut
+        turnTo(Math.round(S.T) + wrap(mod(i + dir, S.n) - i), true);   // last to first: the short way round
       }
       function goTo(i, smooth) {
         const c = current();
@@ -940,6 +940,7 @@
         room.classList.toggle("is-empty", n === 0);
         room.classList.toggle("is-single", n === 1);
         room.classList.toggle("is-still", isStill());
+        stage.setAttribute("aria-describedby", n ? "cr-how" : "cr-empty");   // an empty room has nothing to turn
         $("cr-list").innerHTML = entry.photos.map((p) =>
           `<li>${esc(p.alt || p.caption || "Photo")}${p.caption ? ". " + esc(p.caption) : ""}${p.credit ? ". Photo by " + esc(p.credit) : ""}</li>`).join("");
         $("cr-list").setAttribute("aria-label", n ? `Every photo in this album, ${n} in all` : "No photos in this album yet");
