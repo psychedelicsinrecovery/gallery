@@ -1,0 +1,19 @@
+name: Photos wait for a recorded yes
+
+# On every pull request: say which photos would wait (no entry, no recorded yes, no alt text, a location still in
+# the file) and run the builder's own checks. A red mark here means "not shown yet", not "broken".
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every photo has its yes, its alt text and no location
+        run: python3 tools/build_manifest.py --check
+      - name: The builder's own checks
+        run: python3 -I tools/test_build_manifest.py

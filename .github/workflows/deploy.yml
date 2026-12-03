@@ -19,10 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The manifest is built here, so the site lists only photos with a recorded yes, and the files of any
+      # photo still waiting are left out of what is published (tools/build_manifest.py, assets/README.md).
+      - name: Build the manifest and stage the site
+        run: python3 tools/build_manifest.py --stage _site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     needs: build
