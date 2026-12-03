@@ -785,7 +785,7 @@
         const P = R * (1 - FORWARD + EYE), cz = R * (1 - FORWARD);
         const eye = Math.round(H * 0.46);
         const floor = Math.round(bh * FACE * 0.5 + bh * 0.14);
-        geo = { W, H, bw, bh, R, xN };
+        geo = { W, H, bw, bh, R, xN, eye, floor };
         const st = stage.style;
         st.setProperty("--cr-p", `${Math.round(P)}px`);
         st.setProperty("--cr-eye", `${eye}px`);
@@ -904,12 +904,15 @@
       }
 
       // The night sky behind the room, drawn once per visit: points of light, a few with the four-point glint the
-      // site's own star field gives its brightest stars. Stars keep to the sky above the floor.
+      // site's own star field gives its brightest stars. Stars keep to the sky: below the room's title, above the
+      // floor's ring of light.
       function sky() {
-        const w = room.clientWidth, h = room.clientHeight, n = Math.min(180, Math.floor((w * h) / 7000));
+        const w = room.clientWidth, h = room.clientHeight;
+        const top = stage.offsetTop + 6, bottom = stage.offsetTop + geo.eye + geo.floor * 0.78;
+        const n = Math.min(170, Math.floor((w * (bottom - top)) / 6000));
         let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="#f1edfb" stroke="#f1edfb">`;
         for (let i = 0; i < n; i++) {
-          const x = (Math.random() * w).toFixed(1), y = (Math.pow(Math.random(), 1.3) * h * 0.74).toFixed(1);
+          const x = (Math.random() * w).toFixed(1), y = (top + Math.pow(Math.random(), 1.25) * (bottom - top)).toFixed(1);
           const bright = Math.random() < 0.08, r = bright ? 1.3 : Math.random() * 0.9 + 0.45;
           s += `<circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill-opacity="${(bright ? 0.95 : Math.random() * 0.55 + 0.3).toFixed(2)}"/>`;
           if (bright) s += `<path d="M${x - 3.4} ${y}h6.8M${x} ${y - 3.4}v6.8" stroke-width="0.6" stroke-opacity="0.55"/>`;
@@ -943,8 +946,8 @@
         lights(false);
         room.showModal();
         html.style.overflow = "hidden";
-        sky();
         measure();
+        sky();
         // One moment on the way in: the circle comes round to meet the visitor. A still room simply appears.
         if (!isStill() && n > 0) { turnTo(-0.42, false); requestAnimationFrame(() => requestAnimationFrame(() => turnTo(0, true))); }
         else turnTo(0, false);
@@ -1025,7 +1028,7 @@
         if (Math.abs(wheelSum) > 40 && now - wheelAt > 420) { step(wheelSum > 0 ? 1 : -1); wheelAt = now; wheelSum = 0; }
       }, { passive: false });
 
-      addEventListener("resize", () => { if (room.open && S) { sky(); measure(); turnTo(Math.round(S.T), false); } });
+      addEventListener("resize", () => { if (room.open && S) { measure(); sky(); turnTo(Math.round(S.T), false); } });
       new MutationObserver(() => { if (room.open) room.classList.toggle("is-still", isStill()); })
         .observe(html, { attributes: true, attributeFilter: ["data-motion"] });
     })();
