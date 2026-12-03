@@ -49,7 +49,10 @@ Pixieset is lovely for sharing right now — and this is the version the fellows
 - **No cost, no expiry.** GitHub Pages serves it free, fast, worldwide — until the day we outgrow GitHub (and what a day that will be).
 - **Many albums, one home.** Not tied to one event: conventions, gatherings, service years — each album is a folder and a card.
 - **Anonymity-aware.** Captions use first name + last initial, per the fellowship's tradition.
-- **Consent first.** Any photo comes down on request to the gallery's trusted servants.
+- **Consent first.** A photo shows only once its yes is recorded beside it, and any photo comes down on request to
+  the gallery's trusted servants.
+- **Two ways to look.** Every album is a grid, and you can also *sit in the circle*: the photos stand in a ring and
+  one is lit at a time, with the lights up or down.
 
 ## The how-to guides (housed here)
 
@@ -60,51 +63,55 @@ This repo is home to the fellowship's friendly how-to guides:
 
 ## The photo workflow (for trusted servants and volunteers)
 
-The full, friendly version lives at the [walkthrough page](https://psychedelicsinrecovery.github.io/gallery/walkthrough.html).
+The full note for whoever receives the photos, with the sizes, the names, the words for each photo, the recorded
+yes, taking a photo down, and what the trusted servants decide: **[`assets/README.md`](assets/README.md)**. The
+member-facing version lives at the [walkthrough page](https://psychedelicsinrecovery.github.io/gallery/walkthrough.html).
 The short version:
 
 1. Photos arrive in the shared [Drive folder](https://drive.google.com/drive/folders/1zUL1fHkDIWJLKrtHzfFToceFoFl-PiTu?usp=sharing)
-   (or any way they arrive — WhatsApp, email, a USB stick at a convention).
-2. Drop them into `assets/albums/<album-id>/`. Name them with a number prefix so the order is
-   right: `01-opening-ceremony.jpg`, `02-...`.
-3. Rebuild the manifest (no dependencies, just Python):
-
-   ```sh
-   python3 tools/build_manifest.py
-   ```
-
-   The manifest (`photos.json`) is what the gallery page reads. Captions come from filenames;
-   `03-photo-by-maria-r.jpg` gets the credit "Maria R." automatically.
-4. Optional per-album details go in `assets/albums/<album-id>/_meta.json`:
+   (or any way they arrive — WhatsApp, email, a USB stick at a convention). This repository is public: a photo is
+   seen the moment it is committed, so its yes comes first.
+2. Make each one web-sized (long edge 2000 px), take its location out, and drop it into `assets/albums/<album-id>/`
+   with a number prefix so the order is right: `01-opening-ceremony.jpg`, `02-...`.
+3. Write its words and its recorded yes in `assets/albums/<album-id>/_photos.json` (`--draft` starts the entries):
 
    ```json
-   {
-     "title": "The Inaugural PIR® Convention",
-     "when": "October 8-11, 2026",
-     "place": "Denver, Colorado",
-     "featured": true,
-     "astro": "https://psychedelicsinrecovery.github.io/convention-astro/"
-   }
+   { "01-opening-ceremony.jpg": { "title": "Opening ceremony", "credit": "Maria R.", "alt": "What the photo shows",
+     "consent": { "confirmedBy": "<who confirmed it>", "on": "YYYY-MM-DD" } } }
    ```
 
-5. Commit and push. GitHub Actions publishes the gallery in about a minute.
+4. Rebuild the manifest (no dependencies, just Python) and read what it says:
 
-## Local preview
+   ```sh
+   python3 tools/build_manifest.py --draft   # first time for new photos: empty entries, never a yes
+   python3 tools/build_manifest.py           # writes photos.json; lists every photo that waits, and why
+   ```
+
+   The manifest (`photos.json`) is what the gallery page reads. A photo without a recorded yes, without alt text,
+   or still carrying its location waits, unseen. Album details go in `assets/albums/<album-id>/_meta.json`.
+5. Commit and open a pull request into `main`. A person with the role merges; GitHub Actions builds the manifest
+   again and publishes the gallery, without any photo that waits, in about a minute.
+
+## Local preview and checks
 
 ```sh
 python3 -m http.server 8000
 # open http://localhost:8000
+
+python3 tools/build_manifest.py --check   # "Check passed" means no photo waits
+python3 -I tools/test_build_manifest.py   # the builder's own checks: a photo shows only with a recorded yes
 ```
 
 ## The structure
 
 ```
-index.html         the gallery portal — album spot cards, origin story, masonry, lightbox
+index.html         the gallery portal — album spot cards, origin story, masonry, the circle, lightbox
 walkthrough.html   the member-facing photo walkthrough (linked from the opening blockquote)
 walkthrough-astrolog.html  the AstroLog assets-shelf walkthrough (housed here for the suite)
-photos.json        the manifest the page reads (generated or hand-edited)
-assets/            the photographs, in album folders
-tools/             build_manifest.py — scans assets/ and writes photos.json
+photos.json        the manifest the page reads (built by tools/build_manifest.py; the deploy builds it again)
+assets/            the photographs, in album folders, each with _meta.json and _photos.json (assets/README.md)
+tools/             build_manifest.py — scans assets/ and writes photos.json, holding back any photo without a
+                   recorded yes; test_build_manifest.py — its checks
 ```
 
 ## Trademark

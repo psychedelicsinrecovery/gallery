@@ -237,17 +237,23 @@
         </li>
         <li>
           <div>
-            <h3>Add them to the album list</h3>
-            <p>Back on the code page, open <code>photos.json</code>, click the pencil icon to edit, and add one line for each photo inside the album's <code>"photos"</code> list:</p>
-            <pre>{ "src": "assets/albums/convention-2026/01-opening-ceremony.jpg",
-  "caption": "Opening ceremony" }</pre>
-            <p>Keep every photo's <code>src</code> exactly matching its filename. Want a credit that doesn't come from the filename? Add <code>"credit": "Maria R."</code>. When you're done, commit that too.</p>
+            <h3>Give each photo its words</h3>
+            <p>In the album folder, open <code>_photos.json</code> (or create it with <strong>Add file</strong> → <strong>Create new file</strong>), click the pencil icon to edit, and add an entry for each photo, named exactly like its file:</p>
+            <pre>{
+  "01-opening-ceremony.jpg": {
+    "title": "Opening ceremony",
+    "credit": "Maria R.",
+    "alt": "What the photo shows, for someone who cannot see it",
+    "consent": null
+  }
+}</pre>
+            <p>The credit is first name and last initial. The alt text describes the moment, not who is in it. Leave <code>consent</code> as <code>null</code>: a photo shows only once a yes is recorded there (who confirmed it, and the day), and the gallery's trusted servants say how that is done. Commit that too.</p>
           </div>
         </li>
         <li>
           <div>
             <h3>Watch it go live</h3>
-            <p>In about a minute, open <a class="inline" href="index.html">the gallery</a> — your photos are there, captioned and downloadable by the fellowship. If anything looks off, a trusted servant on the Tech Committee can tidy it up; nothing you do here can break anything.</p>
+            <p>Once each photo's yes is recorded, it appears in <a class="inline" href="index.html">the gallery</a> about a minute after the change is merged, captioned and downloadable by the fellowship. Until then it waits, unseen. If anything looks off, a trusted servant on the Tech Committee can tidy it up; nothing you do here can break anything.</p>
           </div>
         </li>
       </ol>
@@ -282,9 +288,10 @@
         <li>
           <div>
             <h3>Rebuild the manifest</h3>
-            <p>The gallery page reads one file, <code>photos.json</code>. A tiny zero-dependency script scans your album folders and writes it — captions, credits, and photo dimensions included:</p>
-            <pre>python3 tools/build_manifest.py</pre>
-            <p>Optional: an album can carry its own details in <code>assets/albums/&lt;album-id&gt;/_meta.json</code> — a title, the dates, the place, a Pixieset link, even a link to its Astro site.</p>
+            <p>The gallery page reads one file, <code>photos.json</code>. A tiny zero-dependency script scans your album folders and writes it — titles, credits, alt text and photo dimensions included. Each photo's words live in the album's <code>_photos.json</code>; <code>--draft</code> starts an entry for every new photo:</p>
+            <pre>python3 tools/build_manifest.py --draft
+python3 tools/build_manifest.py</pre>
+            <p>It lists every photo that waits and why: no recorded yes yet, no alt text, or a location still in the file. Optional: an album can carry its own details in <code>assets/albums/&lt;album-id&gt;/_meta.json</code> — a title, the dates, the place, a Pixieset link, even a link to its Astro site. The full note: <code>assets/README.md</code>.</p>
           </div>
         </li>
         <li>
@@ -299,7 +306,7 @@ git push</pre>
         <li>
           <div>
             <h3>Watch it go live</h3>
-            <p>GitHub publishes the gallery in about a minute. Open <a class="inline" href="index.html">the gallery</a> and your photos are there — browsable, captioned, and downloadable by the fellowship.</p>
+            <p>GitHub publishes the gallery in about a minute after the change is merged. Open <a class="inline" href="index.html">the gallery</a>: every photo with a recorded yes is there — browsable, captioned, and downloadable by the fellowship.</p>
           </div>
         </li>
       </ol>
@@ -308,7 +315,9 @@ git push</pre>
         <h3 style="font-family: var(--gal-serif); margin: 0.2rem 0 0.5rem">Good to know</h3>
         <ul>
           <li><b>Anonymity first.</b> Credits use first name + last initial ("Maria R."). If a photo identifies someone who'd rather not appear, it comes down.</li>
-          <li><b>Consent is the tradition.</b> Every photo is shared with the fellowship's consent. To object to any photo, contact the gallery's trusted servants — removal is immediate and without question.</li>
+          <li><b>Consent is the tradition.</b> Every photo is shared with the fellowship's consent, and the gallery shows a photo only once its yes is recorded beside it. To object to any photo, contact the gallery's trusted servants — removal is immediate and without question.</li>
+          <li><b>This repository is public.</b> A photo committed here can be seen in the repository straight away, even while it waits to be shown. Not sure about a photo? Use the send-it-in path.</li>
+          <li><b>Take the location out.</b> Phones write where a photo was taken into the file; the gallery leaves out any photo that still carries it. On an iPhone, choose <em>Options</em> in the share sheet and turn <em>Location</em> off.</li>
           <li><b>Order matters.</b> The number prefix (<code>01-</code>, <code>02-</code>…) sets the order photos appear in.</li>
           <li><b>No tools at all?</b> The send-it-in path exists exactly for this. Send your photos to a trusted servant and they handle the rest.</li>
           <li><b>Big files are fine</b> — Pages serves them quickly worldwide. Very large sets may be resized by the trusted servants to keep the gallery quick.</li>
