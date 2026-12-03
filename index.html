@@ -297,13 +297,14 @@
     }
     html[data-contrast="more"] .circle-room { --cr-muted: #f3eee4; --cr-line: rgba(255, 255, 255, 0.42); }
     dialog.circle-room { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--cr-ink); background: #04030a; font-family: var(--gal-sans); }
-    dialog.circle-room[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    dialog.circle-room[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
     dialog.circle-room::backdrop { background: #04030a; }
     .circle-room :focus-visible { outline: 2px solid var(--cr-gold); outline-offset: 3px; }
 
     /* The sky behind the room and the evening haze over it. Lights down: the haze lifts, the stars come out. */
     .cr-sky, .cr-haze { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.9s ease; }
-    .cr-sky { opacity: 0.55; background-repeat: no-repeat; }
+    .cr-sky { opacity: 0.5; overflow: hidden; }
+    .cr-sky svg { display: block; }
     .cr-haze { background: radial-gradient(70% 60% at 50% 42%, rgba(95, 70, 170, 0.34), rgba(40, 26, 84, 0.22) 45%, transparent 75%); }
     .circle-room[data-lights="down"] .cr-sky { opacity: 1; }
     .circle-room[data-lights="down"] .cr-haze { opacity: 0; }
@@ -344,6 +345,7 @@
     .cr-pool { width: var(--pool); height: var(--pool); margin: calc(var(--pool) * -0.5) 0 0 calc(var(--pool) * -0.5); transform: translateZ(var(--zp)) translateY(var(--cr-floor)) rotateX(90deg); background: radial-gradient(closest-side, rgba(232, 180, 90, 0.34), rgba(232, 180, 90, 0.1) 55%, transparent); opacity: 0; transition: opacity 0.9s ease; }
     .circle-room[data-lights="down"] .cr-pool { opacity: 1; }
     .circle-room.is-empty .cr-pool { display: none; }
+    .circle-room.is-empty .cr-star { opacity: 0.55; }
 
     /* Below the circle: the turn buttons either side of the plaque that names the lit photo. */
     .cr-foot { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto minmax(0, 30rem) auto 1fr; align-items: center; column-gap: 1.2rem; padding: 0.4rem clamp(0.8rem, 3vw, 1.6rem) 1rem; }
@@ -367,7 +369,7 @@
     .cr-empty h3 { margin: 0; font-family: var(--gal-serif); font-weight: 600; font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1.2; color: var(--cr-ink); text-wrap: balance; }
     .cr-empty p { margin: 0; color: var(--cr-muted); font-size: 0.95rem; line-height: 1.55; }
     .circle-room.is-empty .cr-foot { display: none; }
-    .circle-room.is-single .cr-turn { visibility: hidden; }
+    .circle-room.is-single .cr-turn, .circle-room.is-single .cr-how { visibility: hidden; }
 
     .cr-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -384,7 +386,7 @@
       .cr-turn.next { grid-column: 3; }
       .cr-how { display: none; }
     }
-    @media (max-width: 360px) { .cr-btn { padding: 0.5rem 0.75rem; font-size: 0.84rem; } }
+    @media (max-width: 360px) { .cr-top { column-gap: 0.4rem; padding-inline: 0.6rem; } .cr-btn { gap: 0.4rem; padding: 0.5rem 0.7rem; font-size: 0.84rem; } }
 
     /* The way in, on the page: under each album's title, beside the grid it replaces. */
     .gal-album-tools { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
@@ -901,14 +903,18 @@
         if (i >= 0 && typeof open === "function") open(S.start + i);
       }
 
+      // The night sky behind the room, drawn once per visit: points of light, a few with the four-point glint the
+      // site's own star field gives its brightest stars. Stars keep to the sky above the floor.
       function sky() {
-        const w = room.clientWidth, h = room.clientHeight, n = Math.min(160, Math.floor((w * h) / 8000));
-        let s = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>`;
+        const w = room.clientWidth, h = room.clientHeight, n = Math.min(180, Math.floor((w * h) / 7000));
+        let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="#f1edfb" stroke="#f1edfb">`;
         for (let i = 0; i < n; i++) {
-          const r = (Math.random() * 1.1 + 0.35).toFixed(2), o = (Math.random() * 0.6 + 0.25).toFixed(2);
-          s += `<circle cx='${(Math.random() * w).toFixed(1)}' cy='${(Math.pow(Math.random(), 1.35) * h * 0.78).toFixed(1)}' r='${r}' fill='%23f1edfb' fill-opacity='${o}'/>`;
+          const x = (Math.random() * w).toFixed(1), y = (Math.pow(Math.random(), 1.3) * h * 0.74).toFixed(1);
+          const bright = Math.random() < 0.08, r = bright ? 1.3 : Math.random() * 0.9 + 0.45;
+          s += `<circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill-opacity="${(bright ? 0.95 : Math.random() * 0.55 + 0.3).toFixed(2)}"/>`;
+          if (bright) s += `<path d="M${x - 3.4} ${y}h6.8M${x} ${y - 3.4}v6.8" stroke-width="0.6" stroke-opacity="0.55"/>`;
         }
-        room.querySelector(".cr-sky").style.backgroundImage = `url("data:image/svg+xml,${s.replace(/</g, "%3C").replace(/>/g, "%3E").replace(/"/g, "'")}")`;
+        room.querySelector(".cr-sky").innerHTML = s + "</svg>";
       }
 
       function lights(down) {
