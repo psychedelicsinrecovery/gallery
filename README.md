@@ -60,6 +60,7 @@ This repo is home to the fellowship's friendly how-to guides:
 
 - **[Add your photos to the gallery](https://psychedelicsinrecovery.github.io/gallery/walkthrough.html)** — the member-facing guide: Drive, browser-only, or full terminal path.
 - **[Add a picture to the AstroLog](https://psychedelicsinrecovery.github.io/gallery/walkthrough-astrolog.html)** — the assets-shelf guide, moved here so every how-to lives under one roof.
+- **[How a photo reaches the gallery](walkthroughs/HOW-A-PHOTO-REACHES-THE-GALLERY.md)** ([PDF](walkthroughs/HOW-A-PHOTO-REACHES-THE-GALLERY.pdf)): for trusted servants and helpers. The road from a recorded yes to the live page, what the two workflows do, and the one Pages setting that has to match.
 
 ## The photo workflow (for trusted servants and volunteers)
 
@@ -108,6 +109,7 @@ python3 -I tools/test_build_manifest.py   # the builder's own checks: a photo sh
 index.html         the gallery portal — album spot cards, origin story, masonry, the circle, lightbox
 walkthrough.html   the member-facing photo walkthrough (linked from the opening blockquote)
 walkthrough-astrolog.html  the AstroLog assets-shelf walkthrough (housed here for the suite)
+walkthroughs/      how a photo reaches the gallery, as a page and a PDF (tools/render-walkthrough.sh prints it)
 photos.json        the manifest the page reads (built by tools/build_manifest.py; the deploy builds it again)
 assets/            the photographs, in album folders, each with _meta.json and _photos.json (assets/README.md)
 tools/             build_manifest.py — scans assets/ and writes photos.json, holding back any photo without a
