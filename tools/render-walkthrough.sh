@@ -3,7 +3,7 @@
 #   sh tools/render-walkthrough.sh                 every page in walkthroughs/
 #   sh tools/render-walkthrough.sh walkthroughs/HOW-A-PHOTO-REACHES-THE-GALLERY.md
 # md-to-pdf 5: the copy installed on this computer when there is one (~/.local/share/md-to-pdf), else npx, which
-# downloads it. One page at a time. Footer: the gallery's favicon with the organisation and repository left, page N of M
+# downloads it. One page at a time. Footer: the fellowship's logo on a clear ground (assets/psychedelicsinrecovery-favicon.png) with the organisation and repository left, page N of M
 # centre, the time printed right.
 # Standard input is closed (</dev/null): md-to-pdf waits for its input to end whenever that is not a terminal, and a
 # render started from a script then sits idle. A render gets 150 seconds and is run once more if it stalls.
@@ -18,8 +18,9 @@ STAMP="printed $(TZ=America/New_York date '+%Y-%m-%d %H:%M') ET"
 OPTS="$(FOOT_STAMP="$STAMP" python3 -I -c '
 import base64, json, os
 icon = ""
-if os.path.exists("favicon.svg"):
-    icon = "<img src=\x27data:image/svg+xml;base64,%s\x27 style=\x27width:10px;height:10px\x27>" % base64.b64encode(open("favicon.svg", "rb").read()).decode()
+mark = "assets/psychedelicsinrecovery-favicon.png"   # the fellowship\x27s own logo on a clear ground, as in its other printing repositories
+if os.path.exists(mark):
+    icon = "<img src=\x27data:image/png;base64,%s\x27 style=\x27height:10px\x27>" % base64.b64encode(open(mark, "rb").read()).decode()
 foot = ("<div style=\x27width:100%;box-sizing:border-box;font-size:7px;color:#3b1f6e;font-family:Helvetica,Arial,sans-serif;padding:0 0.6in;display:flex;align-items:center\x27>"
         "<span style=\x27flex:1;display:flex;align-items:center;gap:5px\x27>" + icon + "<span>psychedelicsinrecovery &middot; gallery</span></span>"
         "<span style=\x27flex:1;text-align:center\x27>page <span class=\x27pageNumber\x27></span> of <span class=\x27totalPages\x27></span></span>"
