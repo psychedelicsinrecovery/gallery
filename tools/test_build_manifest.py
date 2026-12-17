@@ -140,6 +140,35 @@ class TheGate(unittest.TestCase):
         self.g.run()
         self.assertEqual(self.g.shown(), {})
 
+    def test_a_small_copy_that_carries_a_location_holds_its_photo_back(self):
+        self.g.photo("01.jpg", {"alt": "x", "consent": YES})
+        self.g.write("assets/albums/gathering/small/01.jpg", jpeg(w=300, h=200, gps=True))
+        _, out = self.g.run()
+        self.assertEqual(self.g.shown(), {})
+        self.assertIn("location", out)
+
+    def test_the_small_copy_and_its_width_are_listed_and_staged(self):
+        self.g.photo("01.jpg", {"alt": "x", "consent": YES}, w=2000, h=1500)
+        self.g.write("assets/albums/gathering/thumbs/01.jpg", jpeg(w=1200, h=900))
+        self.g.write("assets/albums/gathering/small/01.jpg", jpeg(w=600, h=450))
+        self.g.write("assets/albums/gathering/small/02.jpg", jpeg(w=600, h=450))  # its photo has no yes
+        self.g.photo("02.jpg")
+        out = os.path.join(self.g.root, "_site")
+        self.g.run("--stage", out)
+        p = self.g.shown()["01.jpg"]
+        self.assertEqual((p["small"], p["smallW"], p["thumbW"]),
+                         ("assets/albums/gathering/small/01.jpg", 600, 1200))
+        staged = {os.path.relpath(os.path.join(dp, f), out) for dp, _, fs in os.walk(out) for f in fs}
+        self.assertIn("assets/albums/gathering/small/01.jpg", staged)
+        self.assertNotIn("assets/albums/gathering/small/02.jpg", staged)
+
+    def test_a_chapter_name_goes_with_its_photo(self):
+        self.g.photo("01.jpg", {"alt": "x", "consent": YES, "group": "Outdoors"})
+        self.g.photo("02.jpg", {"alt": "y", "consent": YES})
+        self.g.run()
+        self.assertEqual(self.g.shown()["01.jpg"]["group"], "Outdoors")
+        self.assertNotIn("group", self.g.shown()["02.jpg"])
+
     def test_a_phone_photo_on_its_side_is_measured_upright(self):
         self.g.photo("01.jpg", {"alt": "x", "consent": YES}, w=600, h=400, orientation=6)
         self.g.run()
