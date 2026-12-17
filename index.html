@@ -105,6 +105,17 @@
     .gal-album-head { margin: 2.6rem 0 1rem; scroll-margin-top: 90px; }
     .gal-album-head h2 { font-family: var(--gal-serif); font-size: 1.6rem; margin: 0 0 0.2rem; color: var(--gal-ink); }
     .gal-album-head .meta { font-size: 0.85rem; color: var(--gal-muted); }
+    .gal-album-head .meta + .meta { margin-top: 0.3rem; }
+    /* An album on its own page (?album=<id>): the album's title is the page's heading, and the gallery's
+       front matter (hero, marquees, story, cards) steps aside. */
+    html[data-view="album"] .gal-hero, html[data-view="album"] .gal-marquee, html[data-view="album"] .gal-story,
+    html[data-view="album"] #spots, html[data-view="album"] .gal-band-head, html[data-view="album"] .gal-band > .gal-lede { display: none; }
+    html[data-view="album"] .gal-album-head { margin-top: 1.8rem; }
+    .gal-album-head h1 { font-size: clamp(2rem, 4.6vw, 3rem); margin: 0.5rem 0 0.4rem; }
+    .gal-album-head a.back { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 600; }
+    /* A chapter of an album: a heading across every column of the grid. */
+    .gal-chapter { column-span: all; font-family: var(--gal-serif); font-size: 1.25rem; font-weight: 600; color: var(--gal-ink); margin: 1.4rem 0 0.8rem; padding-top: 1rem; border-top: 1px solid var(--gal-line); }
+    .gal-chapter:first-child { margin-top: 0.2rem; padding-top: 0; border-top: 0; }
 
     .gal-masonry { columns: 4 240px; column-gap: 12px; }
     @media (max-width: 900px) { .gal-masonry { columns: 3 200px; } }
@@ -640,8 +651,18 @@
         return k ? `<circle cx="${x}" cy="${y}" r="1.35" fill="currentColor"/>` : `<circle class="lit" cx="${x}" cy="${y}" r="2.1"/>`;
       }).join("") + "</svg>";
 
+    // An album on its own page: index.html?album=<id>. An id the manifest does not know shows every album.
+    const pageFor = (a) => "?album=" + encodeURIComponent(a.id);
+
     function render(data) {
-      const albums = (data.albums || []).filter((a) => !a.hidden);
+      let albums = (data.albums || []).filter((a) => !a.hidden);
+      const wanted = new URLSearchParams(location.search).get("album");
+      const one = wanted ? albums.find((a) => a.id === wanted) : null;
+      if (one) {
+        albums = [one];
+        document.documentElement.dataset.view = "album";
+        document.title = `${one.title} · The PIR® Gallery`;
+      }
       const spots = document.getElementById("spots");
       const sections = document.getElementById("sections");
       spots.innerHTML = albums.map((a) => {
@@ -649,6 +670,7 @@
         const links = [
           `<a class="s-primary" href="#album-${esc(a.id)}"><i class="ph-fill ${n ? "ph-images" : "ph-hourglass"}"></i> ${n ? "Browse below" : "Coming soon"}</a>`,
         ];
+        if (n) links.push(`<a class="s-ghost" href="${esc(pageFor(a))}"><i class="ph-fill ph-arrow-square-out"></i> Its own page</a>`);
         if (a.pixieset) links.push(`<a class="s-ghost" href="${esc(a.pixieset)}" target="_blank" rel="noopener"><i class="ph-fill ph-arrow-up-right"></i> Pixieset</a>`);
         if (a.astro) links.push(`<a class="s-ghost" href="${esc(a.astro)}"><i class="ph-fill ph-confetti"></i> Its Astro site</a>`);
         return (
@@ -667,9 +689,13 @@
         const start = PHOTOS.length;
         photos.forEach((p, i) => PHOTOS.push({ ...p, album: a.title, index: start + i }));
         SHOWN[a.id] = { album: a, photos, start };
+        const H = one ? "h1" : "h2", CH = one ? "h2" : "h3";
         const head =
-          `<div class="gal-album-head" id="album-${esc(a.id)}"><h2>${esc(a.title)}</h2>` +
+          `<div class="gal-album-head" id="album-${esc(a.id)}">` +
+          (one ? `<a class="inline back" href="./"><i class="ph-fill ph-arrow-left" aria-hidden="true"></i> All the albums</a>` : "") +
+          `<${H}>${esc(a.title)}</${H}>` +
           `<div class="meta">${esc(a.when || "")}${a.place ? " · " + esc(a.place) : ""}${photos.length ? " · " + photos.length + (photos.length === 1 ? " photo" : " photos") : ""}</div>` +
+          (!one && photos.length ? `<div class="meta"><a class="inline" href="${esc(pageFor(a))}">Open this album on its own page →</a></div>` : "") +
           (a.astro ? `<div class="meta"><a class="inline" href="${esc(a.astro)}">Read the story of this gathering on its Astro site →</a></div>` : "") +
           (CAN_CIRCLE ? `<div class="gal-album-tools"><button class="gal-btn circle-cta" type="button" data-circle="${esc(a.id)}">${RING_ICON} Sit in the circle</button></div>` : "") +
           `</div>`;
@@ -678,11 +704,21 @@
             '<div class="gal-empty"><i class="ph-fill ph-camera"></i><h3>' + esc(a.emptyTitle || "The album is being gathered") + "</h3><p>" +
             esc(a.emptyBody || "Photos land here as the fellowship shares them — add yours with the links above.") +
             '</p><a class="gal-btn primary" href="walkthrough.html"><i class="ph-fill ph-map-trifold"></i> How to add yours</a></div>';
-        const cells = photos.map((p, i) =>
-          `<figure class="gal-ph" data-i="${start + i}" tabindex="0" role="button" aria-label="Open photo: ${esc(p.caption || "fellowship photo")}">` +
-          `<img loading="lazy" src="${esc(p.thumb || p.src)}" alt="${esc(p.alt || p.caption || a.title + " photo")}" ${p.w ? `width="${p.w}" height="${p.h}"` : ""}/>` +
-          `${p.caption ? `<figcaption class="cap">${esc(p.caption)}${p.credit ? " · " + esc(p.credit) : ""}</figcaption>` : ""}</figure>`
-        ).join("");
+        // A photo's "group" is its chapter: each new one gets a heading across the grid.
+        // The grid offers the small copy and the thumbnail; the browser takes the size the screen needs.
+        let chapter = "";
+        const cells = photos.map((p, i) => {
+          const g = String(p.group || "");
+          const heading = g && g !== chapter ? `<${CH} class="gal-chapter">${esc(g)}</${CH}>` : "";
+          if (g) chapter = g;
+          const sizes = p.small && p.smallW && p.thumbW
+            ? ` srcset="${esc(p.small)} ${+p.smallW}w, ${esc(p.thumb)} ${+p.thumbW}w" sizes="(max-width: 620px) 48vw, (max-width: 900px) 31vw, 290px"`
+            : "";
+          return heading +
+            `<figure class="gal-ph" data-i="${start + i}" tabindex="0" role="button" aria-label="Open photo: ${esc(p.caption || "fellowship photo")}">` +
+            `<img loading="lazy" decoding="async" src="${esc(p.thumb || p.src)}"${sizes} alt="${esc(p.alt || p.caption || a.title + " photo")}" ${p.w ? `width="${p.w}" height="${p.h}"` : ""}/>` +
+            `${p.caption ? `<figcaption class="cap">${esc(p.caption)}${p.credit ? " · " + esc(p.credit) : ""}</figcaption>` : ""}</figure>`;
+        }).join("");
         return head + `<div class="gal-masonry">${cells}</div>`;
       }).join("");
 

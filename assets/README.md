@@ -54,10 +54,19 @@ sure about a photo, keep it off GitHub and ask a trusted servant.
    sips -Z 1200 -s format jpeg -s formatOptions 78 original.jpg --out assets/albums/retreat-2027/thumbs/07-closing-circle.jpg
    ```
 
+   And for phones, a small copy with the same file name in `small/`, long edge 600 px. The grid offers it beside the
+   thumbnail and each browser takes the size its screen needs, so a phone loads about a third as much:
+
+   ```sh
+   mkdir -p assets/albums/retreat-2027/small
+   sips -Z 600 -s format jpeg -s formatOptions 76 original.jpg --out assets/albums/retreat-2027/small/07-closing-circle.jpg
+   ```
+
 2. **Take the location out.** Phones write where a photo was taken into the file. The builder leaves out any photo
    (or thumbnail) that still carries it. On an iPhone, before sharing: Share, then *Options*, then turn *Location*
    off. On a Mac: in Preview, *Tools*, *Show Inspector*, the *(i)* tab, *GPS*, *Remove Location Info*, then save; or
-   in Photos, *File*, *Export*, with *Location Information* unticked.
+   in Photos, *File*, *Export*, with *Location Information* unticked. The thumbnail and the small copy are checked
+   too.
 3. **Name it.** A two-digit number for its place in the album, then a few lowercase words for the moment:
    `07-closing-circle.jpg`. No one's full name in a file name: file names are public too. (The older
    `03-photo-by-maria-r.jpg` form still gives the credit "Maria R.", but the credit now belongs in `_photos.json`.)
@@ -83,6 +92,10 @@ sure about a photo, keep it off GitHub and ask a trusted servant.
    - `consent`: the recorded yes. `confirmedBy` says who confirmed it, `on` says the day (`YYYY-MM-DD`, not in the
      future). Leave it `null` until the yes is in hand; `--draft` never fills it in. The example above, copied as it
      is, still waits: a name in angle brackets and the letters `YYYY-MM-DD` are not a yes.
+   - `group` (optional): a chapter of the album, such as `"The convention"`. The grid puts a heading above the first
+     photo of each new chapter, so give the photos of one chapter neighbouring numbers.
+
+   Every album also has a page of its own: `https://psychedelicsinrecovery.github.io/gallery/?album=<album-id>`.
 5. **Build and read what it says:**
 
    ```sh
