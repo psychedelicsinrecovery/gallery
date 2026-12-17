@@ -2,3 +2,9 @@
 Thumbs.db
 __pycache__/
 _site/
+
+# The convention album's originals as they came from the camera rolls (never committed: only the prepared
+# copies under small/, thumbs/ and the album's own folder are). Some originals are held back on purpose.
+assets/albums/convention-2026/BOULDER/
+assets/albums/convention-2026/DENVER/
+assets/albums/convention-2026/OTHE/
