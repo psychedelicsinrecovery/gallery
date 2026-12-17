@@ -122,7 +122,19 @@
     @media (max-width: 620px) { .gal-masonry { columns: 2 160px; } }
     .gal-ph { break-inside: avoid; margin: 0 0 12px; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--gal-line); background: var(--gal-panel); cursor: zoom-in; transition: transform 0.18s ease, border-color 0.18s; }
     .gal-ph:hover { transform: translateY(-3px); border-color: rgba(232, 180, 90, 0.5); }
-    .gal-ph img { width: 100%; height: auto; display: block; }
+    .gal-ph img { width: 100%; height: auto; display: block; background: var(--gal-panel); }
+    /* How a picture arrives: its place is held at its own shape from the start (width and height are set), on a
+       quiet ground, and it fades in once it has loaded. With reduced motion it simply appears. */
+    .arrive .gal-ph img { opacity: 0; transition: opacity 0.45s ease; }
+    .arrive .gal-ph img.in { opacity: 1; }
+    html[data-motion="still"] .arrive .gal-ph img { transition: none; }
+    /* The sections of an album, to jump between (on an album's own page). */
+    .gal-jump { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+    .gal-jump a { font-size: 0.8rem; font-weight: 600; color: var(--gal-ink); text-decoration: none; border: 1px solid var(--gal-line); border-radius: 999px; padding: 0.3rem 0.75rem; background: var(--gal-panel); }
+    .gal-jump a:hover, .gal-jump a:focus-visible { border-color: rgba(232, 180, 90, 0.55); }
+    .gal-chapter { scroll-margin-top: 90px; }
+    /* Below 600 px the header's "click me 1st" hint steps aside, so the header's controls fit the screen. */
+    @media (max-width: 600px) { .brand-drop .tap-hint { display: none; } }
     .gal-ph .cap { position: absolute; inset: auto 0 0 0; padding: 0.55rem 0.7rem; font-size: 0.78rem; line-height: 1.4; color: var(--gal-ink); background: linear-gradient(transparent, rgba(6, 5, 14, 0.88)); opacity: 0; transition: opacity 0.18s; }
     .gal-ph:hover .cap, .gal-ph:focus .cap { opacity: 1; }
 
@@ -157,15 +169,15 @@
     .gal-lb .lb-top .spacer { flex: 1; }
     .gal-lb .x, .gal-lb .dl { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--gal-ink); text-decoration: none; font-size: 0.88rem; font-weight: 600; border: 1px solid var(--gal-line); border-radius: 999px; padding: 0.5rem 0.9rem; background: rgba(6, 5, 14, 0.6); }
     .gal-lb .x:hover, .gal-lb .dl:hover { border-color: rgba(232, 180, 90, 0.55); }
-    .gal-lb .stage { position: relative; display: grid; place-items: center; min-height: 0; padding: 0 4rem; }
-    .gal-lb .stage img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 8rem); max-height: 100%; border-radius: 12px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
-    .gal-lb .arrow { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid var(--gal-line); background: rgba(6, 5, 14, 0.7); color: var(--gal-ink); cursor: pointer; font-size: 1.2rem; }
+    .gal-lb .lb-stage { touch-action: pan-y pinch-zoom; position: relative; display: grid; place-items: center; min-height: 0; padding: 0 4rem; }
+    .gal-lb .lb-stage img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 8rem); max-height: 100%; border-radius: 12px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
+    .gal-lb .arrow { z-index: 2; position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid var(--gal-line); background: rgba(6, 5, 14, 0.7); color: var(--gal-ink); cursor: pointer; font-size: 1.2rem; }
     .gal-lb .arrow:hover { border-color: rgba(232, 180, 90, 0.6); }
     .gal-lb .arrow.prev { left: 1rem; }
     .gal-lb .arrow.next { right: 1rem; }
     .gal-lb .lb-cap { text-align: center; padding: 1rem; color: var(--gal-muted); font-size: 0.86rem; min-height: 3.2rem; }
     .gal-lb .lb-cap b { color: var(--gal-ink); }
-    @media (max-width: 640px) { .gal-lb .stage { padding: 0 0.5rem; } .gal-lb .stage img { max-width: calc(100% - 1rem); } .gal-lb .arrow { width: 2.4rem; height: 2.4rem; } .gal-lb .arrow.prev { left: 0.4rem; } .gal-lb .arrow.next { right: 0.4rem; } }
+    @media (max-width: 640px) { .gal-lb .lb-stage { padding: 0 0.5rem; } .gal-lb .lb-stage img { max-width: calc(100% - 1rem); } .gal-lb .arrow { width: 2.4rem; height: 2.4rem; } .gal-lb .arrow.prev { left: 0.4rem; } .gal-lb .arrow.next { right: 0.4rem; } }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
     /* hub parity for the footer chrome */
@@ -551,12 +563,13 @@
       <a class="dl" id="lb-dl" href="#" download target="_blank" rel="noopener"><i class="ph-fill ph-download-simple"></i> Download</a>
       <button class="x" id="lb-x" type="button" aria-label="Close"><i class="ph-fill ph-x"></i> Close</button>
     </div>
-    <div class="stage">
+    <div class="lb-stage" id="lb-stage">
       <button class="arrow prev" id="lb-prev" type="button" aria-label="Previous photo"><i class="ph-fill ph-caret-left"></i></button>
       <img id="lb-img" alt="" />
       <button class="arrow next" id="lb-next" type="button" aria-label="Next photo"><i class="ph-fill ph-caret-right"></i></button>
     </div>
     <div class="lb-cap" id="lb-cap"></div>
+    <p class="cr-sr" id="lb-say" aria-live="polite" aria-atomic="true"></p>
   </dialog>
 
   <!-- The circle: an album's photos standing in a ring, one lit at a time. Built by the script below. -->
@@ -690,6 +703,11 @@
         photos.forEach((p, i) => PHOTOS.push({ ...p, album: a.title, index: start + i }));
         SHOWN[a.id] = { album: a, photos, start };
         const H = one ? "h1" : "h2", CH = one ? "h2" : "h3";
+        const groups = [...new Set(photos.map((p) => String(p.group || "")).filter(Boolean))];
+        const secId = (g) => `sec-${a.id}-${groups.indexOf(g) + 1}`;
+        const jump = one && groups.length > 1
+          ? `<nav class="gal-jump" aria-label="Sections of this album">${groups.map((g) => `<a href="#${esc(secId(g))}">${esc(g)}</a>`).join("")}</nav>`
+          : "";
         const head =
           `<div class="gal-album-head" id="album-${esc(a.id)}">` +
           (one ? `<a class="inline back" href="./"><i class="ph-fill ph-arrow-left" aria-hidden="true"></i> All the albums</a>` : "") +
@@ -698,7 +716,7 @@
           (!one && photos.length ? `<div class="meta"><a class="inline" href="${esc(pageFor(a))}">Open this album on its own page →</a></div>` : "") +
           (a.astro ? `<div class="meta"><a class="inline" href="${esc(a.astro)}">Read the story of this gathering on its Astro site →</a></div>` : "") +
           (CAN_CIRCLE ? `<div class="gal-album-tools"><button class="gal-btn circle-cta" type="button" data-circle="${esc(a.id)}">${RING_ICON} Sit in the circle</button></div>` : "") +
-          `</div>`;
+          jump + `</div>`;
         if (!photos.length)
           return head +
             '<div class="gal-empty"><i class="ph-fill ph-camera"></i><h3>' + esc(a.emptyTitle || "The album is being gathered") + "</h3><p>" +
@@ -709,7 +727,7 @@
         let chapter = "";
         const cells = photos.map((p, i) => {
           const g = String(p.group || "");
-          const heading = g && g !== chapter ? `<${CH} class="gal-chapter">${esc(g)}</${CH}>` : "";
+          const heading = g && g !== chapter ? `<${CH} class="gal-chapter" id="${esc(secId(g))}">${esc(g)}</${CH}>` : "";
           if (g) chapter = g;
           const sizes = p.small && p.smallW && p.thumbW
             ? ` srcset="${esc(p.small)} ${+p.smallW}w, ${esc(p.thumb)} ${+p.thumbW}w" sizes="(max-width: 620px) 48vw, (max-width: 900px) 31vw, 290px"`
@@ -722,6 +740,13 @@
         return head + `<div class="gal-masonry">${cells}</div>`;
       }).join("");
 
+      // Each picture fades in once it has loaded (the CSS holds it at its own shape until then).
+      sections.querySelectorAll(".gal-ph img").forEach((img) => {
+        const shown = () => img.classList.add("in");
+        if (img.complete) shown();
+        else { img.addEventListener("load", shown, { once: true }); img.addEventListener("error", shown, { once: true }); }
+      });
+      sections.classList.add("arrive");
       sections.querySelectorAll(".gal-ph").forEach((el) => {
         el.addEventListener("click", () => open(el.dataset.i));
         el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(el.dataset.i); } });
@@ -731,14 +756,32 @@
     // ---- Lightbox ----
     // A <dialog> opened with showModal(): focus moves into it, Tab stays inside, Escape closes it, and focus
     // goes back to whatever opened it.
+    // A picture arrives at once from the copy the grid already holds, and the full size takes its place the moment
+    // it is ready; the neighbours on each side are fetched ahead, so a step feels immediate.
     let CUR = 0, lbFrom = null;
     const lb = document.getElementById("lb"), lbImg = document.getElementById("lb-img"),
-      lbCap = document.getElementById("lb-cap"), lbDl = document.getElementById("lb-dl");
+      lbCap = document.getElementById("lb-cap"), lbDl = document.getElementById("lb-dl"),
+      lbSay = document.getElementById("lb-say"), lbStage = document.getElementById("lb-stage");
+    const FETCHED = new Map(), READY = new Set();
+    function fetchFull(p) {
+      if (!p || !p.src) return Promise.resolve();
+      if (!FETCHED.has(p.src)) {
+        const im = new Image();
+        im.decoding = "async";
+        FETCHED.set(p.src, new Promise((done) => { im.onload = () => { READY.add(p.src); done(); }; im.onerror = done; }));
+        im.src = p.src;
+      }
+      return FETCHED.get(p.src);
+    }
     function open(i) {
       if (!PHOTOS.length) return;
       CUR = Math.max(0, Math.min(PHOTOS.length - 1, +i));
-      const p = PHOTOS[CUR];
-      lbImg.src = p.src; lbImg.alt = p.alt || p.caption || "fellowship photo";
+      const p = PHOTOS[CUR], here = CUR;
+      lbImg.src = READY.has(p.src) ? p.src : (p.thumb || p.src);
+      fetchFull(p).then(() => { if (CUR === here && lb.open && READY.has(p.src)) lbImg.src = p.src; });
+      if (PHOTOS.length > 1) [-1, 1].forEach((d) => fetchFull(PHOTOS[(CUR + d + PHOTOS.length) % PHOTOS.length]));
+      lbImg.alt = p.alt || p.caption || "fellowship photo";
+      lbSay.textContent = `${CUR + 1} of ${PHOTOS.length}: ${p.caption || "Photo"}. ${p.alt || ""}`;
       lbCap.innerHTML = `${p.caption ? "<b>" + esc(p.caption) + "</b>" : "Photo"}${p.credit ? " · " + esc(p.credit) : ""}${p.date ? " · " + esc(p.date) : ""} · ${esc(p.album)}`;
       lbDl.href = p.src;
       document.getElementById("lb-i").textContent = CUR + 1;
@@ -761,11 +804,32 @@
     document.getElementById("lb-x").addEventListener("click", close);
     document.getElementById("lb-prev").addEventListener("click", () => step(-1));
     document.getElementById("lb-next").addEventListener("click", () => step(1));
-    lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
+    // A tap on the dark ground around the picture closes the viewer, but not the end of a swipe.
+    let touch = null, swiped = false;
+    lb.addEventListener("click", (e) => {
+      if (swiped) { swiped = false; return; }
+      if (e.target === lb || e.target === lbStage) close();
+    });
+    // On a touch screen, a swipe left or right steps; a pinch, or a page zoomed in, is not a swipe.
+    lbStage.addEventListener("touchstart", (e) => {
+      swiped = false;
+      const zoomed = ((window.visualViewport && window.visualViewport.scale) || 1) > 1.01;
+      touch = e.touches.length === 1 && !zoomed ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    lbStage.addEventListener("touchend", (e) => {
+      const s = touch; touch = null;
+      if (!s || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      swiped = true;
+      step(dx < 0 ? 1 : -1);
+    });
     document.addEventListener("keydown", (e) => {
       if (!lb.open) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
       if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+      if (e.key === "Home") { e.preventDefault(); open(0); }
+      if (e.key === "End") { e.preventDefault(); open(PHOTOS.length - 1); }
     });
   </script>
   <script>
