@@ -15,6 +15,8 @@ Conventions (the full note for trusted servants: assets/README.md)
 -----------------------------------------------------------------
 assets/albums/<album-id>/<files...>      photos, in filename order (use 01-, 02- ... prefixes)
 assets/albums/<album-id>/thumbs/<file>   optional smaller copy of the same photo, same file name
+assets/albums/<album-id>/small/<file>    optional smallest copy (for phones), same file name; the grid offers it
+                                         beside the thumbnail and the browser takes the size it needs
 assets/albums/<album-id>/_meta.json      optional album details: title, when, place, pixieset, emptyTitle, emptyBody
 assets/albums/<album-id>/_photos.json    the words that go with each photo, keyed by file name:
     {
@@ -22,7 +24,8 @@ assets/albums/<album-id>/_photos.json    the words that go with each photo, keye
         "title": "Opening ceremony",
         "credit": "Maria R.",
         "alt": "What the photo shows, for someone who cannot see it",
-        "consent": { "confirmedBy": "who confirmed the yes", "on": "YYYY-MM-DD" }
+        "consent": { "confirmedBy": "who confirmed the yes", "on": "YYYY-MM-DD" },
+        "group": "optional: a chapter of the album; the grid gives each new one a heading"
       }
     }
 
@@ -30,7 +33,7 @@ A photo is shown only when ALL of these hold; otherwise it waits, unseen, and th
   - it has an entry in _photos.json
   - its "consent" names who confirmed it ("confirmedBy") and the day ("on", a real date, not in the future)
   - it has alt text
-  - the file (and its thumbnail) carries no location (GPS) data
+  - the file (and its thumbnail and small copy) carries no location (GPS) data
   - it is not marked "hidden": true (the quickest way to take a photo down; see assets/README.md)
 """
 import datetime, json, os, re, shutil, struct, sys
@@ -270,11 +273,19 @@ def build(root, draft=False, today=None):
                     waiting.append((rel, "no entry in _photos.json"))
                     continue
                 w, h, problem = look_at(os.path.join(d, fn))
-                thumb_rel = rel
+                thumb_rel, thumb_w = rel, None
                 thumb_path = os.path.join(d, "thumbs", fn)
                 if os.path.isfile(thumb_path):
                     thumb_rel = f"assets/albums/{album_id}/thumbs/{fn}"
-                    problem = problem or look_at(thumb_path)[2]
+                    thumb_w, _, thumb_problem = look_at(thumb_path)
+                    problem = problem or thumb_problem
+                small_rel, small_w = None, None
+                small_path = os.path.join(d, "small", fn)
+                if os.path.isfile(small_path):
+                    small_w, _, small_problem = look_at(small_path)
+                    problem = problem or small_problem
+                    if small_w:
+                        small_rel = f"assets/albums/{album_id}/small/{fn}"
                 yes = gate(rel, entry, problem)
                 if not yes:
                     continue
@@ -287,9 +298,12 @@ def build(root, draft=False, today=None):
                     **({"credit": credit} if credit else {}),
                     "alt": text(entry.get("alt")),
                     **({"w": w, "h": h} if w else {}),
+                    **({"thumbW": thumb_w} if thumb_w and thumb_rel != rel else {}),
+                    **({"small": small_rel, "smallW": small_w} if small_rel else {}),
+                    **({"group": text(entry.get("group"))} if text(entry.get("group")) else {}),
                     "consent": yes,
                 })
-                shown_files.update({rel, thumb_rel})
+                shown_files.update({rel, thumb_rel} | ({small_rel} if small_rel else set()))
             old = prev.get(album_id, {})
             a = {
                 "id": album_id,
