@@ -54,8 +54,8 @@ sure about a photo, keep it off GitHub and ask a trusted servant.
    sips -Z 1200 -s format jpeg -s formatOptions 78 original.jpg --out assets/albums/retreat-2027/thumbs/07-closing-circle.jpg
    ```
 
-   And for phones, a small copy with the same file name in `small/`, long edge 600 px. The grid offers it beside the
-   thumbnail and each browser takes the size its screen needs, so a phone loads about a third as much:
+   And a small copy with the same file name in `small/`, long edge 600 px. The grid offers it beside the thumbnail
+   and each browser takes the smallest one that looks sharp on its screen (often the small one, a third the size):
 
    ```sh
    mkdir -p assets/albums/retreat-2027/small
@@ -92,8 +92,9 @@ sure about a photo, keep it off GitHub and ask a trusted servant.
    - `consent`: the recorded yes. `confirmedBy` says who confirmed it, `on` says the day (`YYYY-MM-DD`, not in the
      future). Leave it `null` until the yes is in hand; `--draft` never fills it in. The example above, copied as it
      is, still waits: a name in angle brackets and the letters `YYYY-MM-DD` are not a yes.
-   - `group` (optional): a chapter of the album, such as `"The convention"`. The grid puts a heading above the first
-     photo of each new chapter, so give the photos of one chapter neighbouring numbers.
+   - `group` (optional): a section of the album, such as `"The climb"`. The grid puts a heading above the first
+     photo of each new section, so give the photos of one section neighbouring numbers. The grid reads down its
+     columns, so sections of a few dozen photos keep the page in order.
 
    Every album also has a page of its own: `https://psychedelicsinrecovery.github.io/gallery/?album=<album-id>`.
 5. **Build and read what it says:**
