@@ -22,7 +22,7 @@ is yours and you would like your first name and last initial beside it, tell the
   inside the file but the picture and its colour profile: no location, no camera, no date.
 - File names give only the photo's place in the album and a few words for the moment. Its words (`title`, `alt`) say
   what the picture shows and name no one.
-- 33 of the pictures are stills taken from 27 of the members' videos. The videos themselves are not here.
+- 31 of the pictures are stills taken from 25 of the members' videos. The videos themselves are not here.
 - The album runs in twelve sections: arriving and around town; the creek and the picnic; the climb; lakes, meadows
   and wildlife; Friday, Saturday and Sunday at the convention; more from the stage; more from the hall; together;
   evenings; and heading home. Within each, photos follow the time they were taken where the file knew it; the rest
@@ -30,12 +30,13 @@ is yours and you would like your first name and last initial beside it, tell the
 
 ## What is not here
 
-Of 397 different pictures received, 328 are here, with the 33 stills: 361 in all. Not here:
+Of 397 different pictures received, 286 are here, with the 31 stills: 317 in all. Not here:
 
 - copies of a picture already kept once;
 - pictures that would show a name, a phone number, a stranger's licence plate, or someone else's painting or text;
 - close-ups of shop goods and objects, and a few that are not of the gathering;
-- a few that wait for a word from the album's keeper, or for a caption from someone who was there.
+- a few that wait for a caption from someone who was there, or that the album's keeper asked to leave out;
+- 44 taken down on December 17, 2026, at the request of the album's keeper.
 
 ## Taking a photo down
 
