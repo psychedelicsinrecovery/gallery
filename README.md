@@ -36,14 +36,14 @@ the [AstroLog](https://github.com/psychedelicsinrecovery/changelog-astro), and t
 [Convention Hub](https://www.psychedelicsinrecovery.org/convention-hub/). One night sky,
 many desks.
 
-> 💡 **How this gallery began:** a WhatsApp request to connect Anne R.'s Pixieset album for the
-> Inaugural Convention went wonderfully rogue — a shared Drive folder gathered the fellowship's
-> photos from Denver, and the fellowship decided the photos of its recovery deserve a home it owns.
-> The Pixieset album and Drive folder that sparked it are woven into the gallery itself.
+> 💡 **How this gallery began:** a WhatsApp request to give the Inaugural Convention's photos a home,
+> beginning with the album its keeper first shared, went wonderfully rogue — a shared Drive folder
+> gathered the fellowship's photos from Denver, and the fellowship decided the photos of its recovery
+> deserve a home it owns.
 
 ## Why a gallery of our own
 
-Pixieset is lovely for sharing right now — and this is the version the fellowship owns:
+An album service is lovely for sharing in the moment — and this is the version the fellowship owns:
 
 - **No platform.** The photos live in this repository; the gallery is a single HTML page.
 - **No cost, no expiry.** GitHub Pages serves it free, fast, worldwide — until the day we outgrow GitHub (and what a day that will be).

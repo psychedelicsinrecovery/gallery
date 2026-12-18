@@ -436,7 +436,6 @@
         <div class="brand-menu">
           <a href="index.html"><i class="ph-fill ph-images"></i> The albums</a>
           <a href="walkthrough.html"><i class="ph-fill ph-map-trifold"></i> Add your photos — the walkthrough</a>
-          <a href="https://pir68.pixieset.com/psychedelicsinrecoverytminauguralconventiondenver2026/" target="_blank" rel="noopener"><i class="ph-fill ph-image"></i> The Pixieset album (temporary)</a>
           <a href="https://psychedelicsinrecovery.github.io/convention-astro/gallery/"><i class="ph-fill ph-confetti"></i> The Convention gallery</a>
           <a href="https://psychedelicsinrecovery.github.io/convention-astro/"><i class="ph-fill ph-confetti"></i> The Convention site</a>
           <a href="https://drive.google.com/drive/folders/1zUL1fHkDIWJLKrtHzfFToceFoFl-PiTu?usp=sharing" target="_blank" rel="noopener"><i class="ph-fill ph-folder-open"></i> The shared Drive folder</a>
@@ -497,15 +496,13 @@
       <section class="gal-story">
         <h2><i class="ph-fill ph-sparkle"></i> How this gallery began</h2>
         <p>
-          It started with a simple favor: getting <strong>Anne R.'s</strong> Pixieset album onto
-          <em>gallery.psychedelicsinrecovery.org</em> for the Inaugural Convention photos. One WhatsApp thread later, the
-          fellowship had a shared Google Drive gathering everyone's photos from Denver — and a
-          decision: the photos of our recovery deserve a home we own. So the fellowship built this
-          gallery on GitHub: no platform, no expiry, no cost — the Pixieset album that sparked it is woven
-          right in below.
+          It started with a simple favor: giving the Inaugural Convention's photos a home, beginning with
+          the album its keeper first shared. One WhatsApp thread later, the fellowship had a shared
+          Google Drive gathering everyone's photos from Denver — and a decision: the photos of our
+          recovery deserve a home we own. So the fellowship built this gallery on GitHub: no platform,
+          no expiry, no cost.
         </p>
         <div class="row">
-          <a class="gal-btn" href="https://pir68.pixieset.com/psychedelicsinrecoverytminauguralconventiondenver2026/" target="_blank" rel="noopener"><i class="ph-fill ph-image"></i> The Pixieset album that started it</a>
           <a class="gal-btn" href="https://psychedelicsinrecovery.github.io/convention-astro/"><i class="ph-fill ph-confetti"></i> The Convention it honors</a>
         </div>
       </section>
@@ -684,7 +681,6 @@
           `<a class="s-primary" href="#album-${esc(a.id)}"><i class="ph-fill ${n ? "ph-images" : "ph-hourglass"}"></i> ${n ? "Browse below" : "Coming soon"}</a>`,
         ];
         if (n) links.push(`<a class="s-ghost" href="${esc(pageFor(a))}"><i class="ph-fill ph-arrow-square-out"></i> Its own page</a>`);
-        if (a.pixieset) links.push(`<a class="s-ghost" href="${esc(a.pixieset)}" target="_blank" rel="noopener"><i class="ph-fill ph-arrow-up-right"></i> Pixieset</a>`);
         if (a.astro) links.push(`<a class="s-ghost" href="${esc(a.astro)}"><i class="ph-fill ph-confetti"></i> Its Astro site</a>`);
         return (
           `<a class="gal-spot ${a.featured ? "featured" : ""}" id="spot-${esc(a.id)}" href="#album-${esc(a.id)}">` +
